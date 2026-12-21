@@ -51,7 +51,9 @@ describe('ProgressiveLambda', () => {
         };
       `),
       handler: 'index.handler',
-      runtime: cdk.aws_lambda.Runtime.NODEJS_24_X,
+      runtime: cdk.aws_lambda.Runtime.NODEJS_26_X,
+      timeout: cdk.Duration.seconds(5),
+      memorySize: 1024,
     };
 
     progressiveLambda = new ProgressiveLambda(
@@ -102,12 +104,12 @@ describe('ProgressiveLambda', () => {
 
       // Lambda function
       template.hasResourceProperties('AWS::Lambda::Function', {
-        Runtime: 'nodejs24.x',
+        Runtime: 'nodejs26.x',
         Handler: 'index.handler',
         TracingConfig: {
           Mode: 'Active',
         },
-        Timeout: 30,
+        Timeout: 5,
         MemorySize: 1024,
       });
 

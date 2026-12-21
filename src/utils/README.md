@@ -5,28 +5,28 @@
 
 A collection of **AWS CDK infrastructure utilities** for **consistent resource naming and environment management**, featuring:
 
-* **Standardised resource naming** with `generateResourceName` and `generateS3BucketName`
-* **Environment-aware policies** through `getRemovalPolicyFromStage`
-* **Stage normalisation** with `getStage` for consistent environment handling
-* **AWS compliance** with service-specific naming constraints
-* **Type-safe resource names** with TypeScript validation
-* **Early error detection** during CDK synthesis for invalid names
-* **Multi-environment support** including ephemeral environments
+- **Standardised resource naming** with `generateResourceName` and `generateS3BucketName`
+- **Environment-aware policies** through `getRemovalPolicyFromStage`
+- **Stage normalisation** with `getStage` for consistent environment handling
+- **AWS compliance** with service-specific naming constraints
+- **Type-safe resource names** with TypeScript validation
+- **Early error detection** during CDK synthesis for invalid names
+- **Multi-environment support** including ephemeral environments
 
 ## Features
 
-* **Resource Naming Utilities**:
-  * `generateResourceName()` - Standardised AWS resource names up to 64 characters
-  * `generateS3BucketName()` - S3-compliant bucket names with strict validation
-  * Consistent naming pattern: `<stage>-<service>-<resource>[-<suffix>][-<region>]`
-  * Automatic length validation and character sanitization
-* **Environment Management**:
-  * `getStage()` - Normalise stage names for known and ephemeral environments
-  * `getRemovalPolicyFromStage()` - Environment-appropriate resource retention policies
-  * Support for `prod`, `staging`, `test`, and dynamic environments (e.g., `pr-123`)
-* **Safety**: Prevents accidental resource deletion in production environments
-* **Validation**: Early error detection during CDK synthesis
-* **Flexibility**: Supports custom suffixes and regional resource identification
+- **Resource Naming Utilities**:
+  - `generateResourceName()` - Standardised AWS resource names up to 64 characters
+  - `generateS3BucketName()` - S3-compliant bucket names with strict validation
+  - Consistent naming pattern: `<stage>-<service>-<resource>[-<suffix>][-<region>]`
+  - Automatic length validation and character sanitization
+- **Environment Management**:
+  - `getStage()` - Normalise stage names for known and ephemeral environments
+  - `getRemovalPolicyFromStage()` - Environment-appropriate resource retention policies
+  - Support for `prod`, `staging`, `test`, and dynamic environments (e.g., `pr-123`)
+- **Safety**: Prevents accidental resource deletion in production environments
+- **Validation**: Early error detection during CDK synthesis
+- **Flexibility**: Supports custom suffixes and regional resource identification
 
 ## Usage
 
@@ -43,7 +43,13 @@ const queueName = generateResourceName('dev', 'notifications', 'queue', 'v2');
 // Result: "dev-notifications-queue-v2"
 
 // With region specification
-const functionName = generateResourceName('staging', 'api', 'function', 'auth', 'us-east-1');
+const functionName = generateResourceName(
+  'staging',
+  'api',
+  'function',
+  'auth',
+  'us-east-1',
+);
 // Result: "staging-api-function-auth-us-east-1"
 ```
 
@@ -61,7 +67,12 @@ const logsBucket = generateS3BucketName('dev', 'analytics', 'logs');
 // Result: "dev-analytics-bucket-logs"
 
 // With region for multi-region setup
-const backupBucket = generateS3BucketName('prod', 'database', 'backup', 'eu-west-1');
+const backupBucket = generateS3BucketName(
+  'prod',
+  'database',
+  'backup',
+  'eu-west-1',
+);
 // Result: "prod-database-bucket-backup-eu-west-1"
 ```
 
@@ -72,7 +83,7 @@ import { RemovalPolicy } from 'aws-cdk-lib';
 import { Table } from 'aws-cdk-lib/aws-dynamodb';
 import {
   generateResourceName,
-  getRemovalPolicyFromStage
+  getRemovalPolicyFromStage,
 } from '@leighton-digital/cloud-blocks';
 
 const stage = 'prod'; // or process.env.STAGE
@@ -92,12 +103,12 @@ const table = new Table(this, 'UsersTable', {
 import { getStage } from '@leighton-digital/cloud-blocks';
 
 // Known stages are normalised
-const prodStage = getStage('prod');        // 'prod'
-const stagingStage = getStage('staging');  // 'staging'
-const testStage = getStage('test');        // 'test'
+const prodStage = getStage('prod'); // 'prod'
+const stagingStage = getStage('staging'); // 'staging'
+const testStage = getStage('test'); // 'test'
 
 // Ephemeral environments are lowercased
-const prStage = getStage('PR-123');        // 'pr-123'
+const prStage = getStage('PR-123'); // 'pr-123'
 const featureStage = getStage('Feature-Auth'); // 'feature-auth'
 ```
 
@@ -112,7 +123,7 @@ import {
   generateResourceName,
   generateS3BucketName,
   getRemovalPolicyFromStage,
-  getStage
+  getStage,
 } from '@leighton-digital/cloud-blocks';
 
 interface MyStackProps extends StackProps {
@@ -148,8 +159,13 @@ class MyApplicationStack extends Stack {
 
     // Lambda function
     const apiFunction = new Function(this, 'ApiFunction', {
-      functionName: generateResourceName(normalisedStage, service, 'function', 'api'),
-      runtime: Runtime.NODEJS_18_X,
+      functionName: generateResourceName(
+        normalisedStage,
+        service,
+        'function',
+        'api',
+      ),
+      runtime: Runtime.NODEJS_26_X,
       handler: 'index.handler',
       code: Code.fromAsset('lambda'),
     });
@@ -169,18 +185,38 @@ new MyApplicationStack(app, `CustomerPortalStack-${getStage(stage)}`, {
 ### Multi-Region Resource Naming
 
 ```ts
-import { generateResourceName, generateS3BucketName } from '@leighton-digital/cloud-blocks';
+import {
+  generateResourceName,
+  generateS3BucketName,
+} from '@leighton-digital/cloud-blocks';
 import { Region } from '@leighton-digital/cloud-blocks';
 
 // Primary region resources
-const primaryTable = generateResourceName('prod', 'orders', 'table', undefined, Region.virginia);
+const primaryTable = generateResourceName(
+  'prod',
+  'orders',
+  'table',
+  undefined,
+  Region.virginia,
+);
 // "prod-orders-table-us-east-1"
 
-const primaryBucket = generateS3BucketName('prod', 'assets', 'primary', Region.virginia);
+const primaryBucket = generateS3BucketName(
+  'prod',
+  'assets',
+  'primary',
+  Region.virginia,
+);
 // "prod-assets-bucket-primary-us-east-1"
 
 // Disaster recovery region resources
-const drTable = generateResourceName('prod', 'orders', 'table', 'dr', Region.oregon);
+const drTable = generateResourceName(
+  'prod',
+  'orders',
+  'table',
+  'dr',
+  Region.oregon,
+);
 // "prod-orders-table-dr-us-west-2"
 
 const drBucket = generateS3BucketName('prod', 'assets', 'dr', Region.oregon);
@@ -193,7 +229,7 @@ const drBucket = generateS3BucketName('prod', 'assets', 'dr', Region.oregon);
 import {
   generateResourceName,
   getRemovalPolicyFromStage,
-  getStage
+  getStage,
 } from '@leighton-digital/cloud-blocks';
 
 function createEnvironmentConfig(rawStage: string, service: string) {
@@ -218,7 +254,7 @@ function createEnvironmentConfig(rawStage: string, service: string) {
       enableXRay: stage === 'prod' || stage === 'staging',
       logLevel: stage === 'prod' ? 'ERROR' : 'DEBUG',
       retentionDays: stage === 'prod' ? 365 : 30,
-    }
+    },
   };
 }
 
@@ -236,15 +272,15 @@ Format: `<stage>-<service>-<resource>[-<suffix>][-<region>]`
 
 ```ts
 // Basic pattern
-generateResourceName('prod', 'orders', 'table')
+generateResourceName('prod', 'orders', 'table');
 // → "prod-orders-table"
 
 // With suffix
-generateResourceName('dev', 'users', 'queue', 'dlq')
+generateResourceName('dev', 'users', 'queue', 'dlq');
 // → "dev-users-queue-dlq"
 
 // With region
-generateResourceName('staging', 'api', 'function', 'auth', 'us-east-1')
+generateResourceName('staging', 'api', 'function', 'auth', 'us-east-1');
 // → "staging-api-function-auth-us-east-1"
 ```
 
@@ -254,15 +290,15 @@ Format: `<stage>-<service>-bucket[-<suffix>][-<region>]`
 
 ```ts
 // Basic S3 bucket
-generateS3BucketName('prod', 'analytics')
+generateS3BucketName('prod', 'analytics');
 // → "prod-analytics-bucket"
 
 // With purpose suffix
-generateS3BucketName('dev', 'application', 'logs')
+generateS3BucketName('dev', 'application', 'logs');
 // → "dev-application-bucket-logs"
 
 // Multi-region with suffix
-generateS3BucketName('prod', 'backup', 'daily', 'eu-west-1')
+generateS3BucketName('prod', 'backup', 'daily', 'eu-west-1');
 // → "prod-backup-bucket-daily-eu-west-1"
 ```
 
@@ -274,14 +310,14 @@ generateS3BucketName('prod', 'backup', 'daily', 'eu-west-1')
 import { getStage } from '@leighton-digital/cloud-blocks';
 
 // Known stages (from Stage enum)
-getStage('prod')     // → 'prod'
-getStage('staging')  // → 'staging'
-getStage('test')     // → 'test'
+getStage('prod'); // → 'prod'
+getStage('staging'); // → 'staging'
+getStage('test'); // → 'test'
 
 // Ephemeral environments (normalised to lowercase)
-getStage('PR-123')        // → 'pr-123'
-getStage('FEATURE-auth')  // → 'feature-auth'
-getStage('hotfix-login')  // → 'hotfix-login'
+getStage('PR-123'); // → 'pr-123'
+getStage('FEATURE-auth'); // → 'feature-auth'
+getStage('hotfix-login'); // → 'hotfix-login'
 ```
 
 ### Removal Policies by Environment
@@ -291,13 +327,13 @@ import { getRemovalPolicyFromStage } from '@leighton-digital/cloud-blocks';
 import { RemovalPolicy } from 'aws-cdk-lib';
 
 // Production and staging: RETAIN (prevent accidental deletion)
-getRemovalPolicyFromStage('prod')     // → RemovalPolicy.RETAIN
-getRemovalPolicyFromStage('staging')  // → RemovalPolicy.RETAIN
+getRemovalPolicyFromStage('prod'); // → RemovalPolicy.RETAIN
+getRemovalPolicyFromStage('staging'); // → RemovalPolicy.RETAIN
 
 // All other environments: DESTROY (allow cleanup)
-getRemovalPolicyFromStage('dev')      // → RemovalPolicy.DESTROY
-getRemovalPolicyFromStage('test')     // → RemovalPolicy.DESTROY
-getRemovalPolicyFromStage('pr-123')   // → RemovalPolicy.DESTROY
+getRemovalPolicyFromStage('dev'); // → RemovalPolicy.DESTROY
+getRemovalPolicyFromStage('test'); // → RemovalPolicy.DESTROY
+getRemovalPolicyFromStage('pr-123'); // → RemovalPolicy.DESTROY
 ```
 
 ## Type Definitions
@@ -353,7 +389,12 @@ enum Region {
 ```ts
 // Automatic length validation
 try {
-  const name = generateResourceName('very-long-stage-name', 'extremely-long-service-name', 'resource', 'with-long-suffix');
+  const name = generateResourceName(
+    'very-long-stage-name',
+    'extremely-long-service-name',
+    'resource',
+    'with-long-suffix',
+  );
 } catch (error) {
   // Error: Generated resource name "very-long-stage..." exceeds the maximum allowed length of 64 characters.
 }
@@ -379,47 +420,49 @@ try {
 ## What gets created
 
 ### Resource Naming Functions
-* **generateResourceName**: Creates names up to 64 characters for general AWS resources
-* **generateS3BucketName**: Creates S3-compliant names (3-63 chars, lowercase, no underscores)
-* Both functions validate length and character constraints
-* Names follow consistent `stage-service-resource` pattern
+
+- **generateResourceName**: Creates names up to 64 characters for general AWS resources
+- **generateS3BucketName**: Creates S3-compliant names (3-63 chars, lowercase, no underscores)
+- Both functions validate length and character constraints
+- Names follow consistent `stage-service-resource` pattern
 
 ### Environment Management
-* **getStage**: Normalises stage names, supports ephemeral environments
-* **getRemovalPolicyFromStage**: Returns `RETAIN` for prod/staging, `DESTROY` for others
-* Enables safe multi-environment deployments with appropriate resource lifecycle policies
+
+- **getStage**: Normalises stage names, supports ephemeral environments
+- **getRemovalPolicyFromStage**: Returns `RETAIN` for prod/staging, `DESTROY` for others
+- Enables safe multi-environment deployments with appropriate resource lifecycle policies
 
 ## AWS Service Compatibility
 
 ### Naming Constraints by Service
 
-| Service | Max Length | Special Rules |
-|---------|------------|---------------|
-| DynamoDB Tables | 255 chars | Letters, numbers, hyphens, underscores, periods |
-| Lambda Functions | 64 chars | Letters, numbers, hyphens, underscores |
-| SQS Queues | 80 chars | Letters, numbers, hyphens, underscores |
-| S3 Buckets | 63 chars | Lowercase only, no underscores, globally unique |
-| CloudWatch Log Groups | 512 chars | Letters, numbers, periods, hyphens, underscores, forward slashes |
+| Service               | Max Length | Special Rules                                                    |
+| --------------------- | ---------- | ---------------------------------------------------------------- |
+| DynamoDB Tables       | 255 chars  | Letters, numbers, hyphens, underscores, periods                  |
+| Lambda Functions      | 64 chars   | Letters, numbers, hyphens, underscores                           |
+| SQS Queues            | 80 chars   | Letters, numbers, hyphens, underscores                           |
+| S3 Buckets            | 63 chars   | Lowercase only, no underscores, globally unique                  |
+| CloudWatch Log Groups | 512 chars  | Letters, numbers, periods, hyphens, underscores, forward slashes |
 
-*Note: `generateResourceName` uses 64-character limit for broad compatibility. `generateS3BucketName` enforces S3-specific rules.*
+_Note: `generateResourceName` uses 64-character limit for broad compatibility. `generateS3BucketName` enforces S3-specific rules._
 
 ## Operational notes & caveats
 
-* **Global uniqueness**: S3 bucket names must be globally unique across all AWS accounts
-* **Character restrictions**: S3 buckets cannot contain uppercase letters or underscores
-* **Length limits**: Function validates against AWS service limits during synthesis
-* **Stage normalisation**: Unknown stages are converted to lowercase for consistency
-* **Removal policies**: Production/staging resources are retained by default to prevent data loss
-* **Ephemeral environments**: Support for dynamic environments like `pr-123` enables flexible CI/CD workflows
-* **Early validation**: Naming errors occur during CDK synthesis, not deployment
+- **Global uniqueness**: S3 bucket names must be globally unique across all AWS accounts
+- **Character restrictions**: S3 buckets cannot contain uppercase letters or underscores
+- **Length limits**: Function validates against AWS service limits during synthesis
+- **Stage normalisation**: Unknown stages are converted to lowercase for consistency
+- **Removal policies**: Production/staging resources are retained by default to prevent data loss
+- **Ephemeral environments**: Support for dynamic environments like `pr-123` enables flexible CI/CD workflows
+- **Early validation**: Naming errors occur during CDK synthesis, not deployment
 
 ## Troubleshooting
 
-* **"Generated resource name exceeds maximum length"** → Shorten stage, service, or suffix names
-* **"S3 bucket name contains invalid characters"** → Ensure names contain only lowercase letters, numbers, dots, and hyphens
-* **"S3 bucket name is too short"** → Ensure combined name parts result in at least 3 characters
-* **Resources not deleted in development** → Check that stage is not 'prod' or 'staging' if you want `DESTROY` policy
-* **Inconsistent naming across environments** → Use `getStage()` to normalise stage names before resource creation
+- **"Generated resource name exceeds maximum length"** → Shorten stage, service, or suffix names
+- **"S3 bucket name contains invalid characters"** → Ensure names contain only lowercase letters, numbers, dots, and hyphens
+- **"S3 bucket name is too short"** → Ensure combined name parts result in at least 3 characters
+- **Resources not deleted in development** → Check that stage is not 'prod' or 'staging' if you want `DESTROY` policy
+- **Inconsistent naming across environments** → Use `getStage()` to normalise stage names before resource creation
 
 ## Best Practices
 

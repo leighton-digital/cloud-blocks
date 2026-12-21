@@ -52,8 +52,6 @@ describe('ProgressiveLambda', () => {
       `),
       handler: 'index.handler',
       runtime: cdk.aws_lambda.Runtime.NODEJS_26_X,
-      timeout: cdk.Duration.seconds(5),
-      memorySize: 1024,
     };
 
     progressiveLambda = new ProgressiveLambda(
@@ -109,7 +107,7 @@ describe('ProgressiveLambda', () => {
         TracingConfig: {
           Mode: 'Active',
         },
-        Timeout: 5,
+        Timeout: 30,
         MemorySize: 1024,
       });
 

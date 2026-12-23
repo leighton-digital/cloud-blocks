@@ -5,40 +5,40 @@
 
 A reusable **CDK Stack** with optional **CloudWatch Dashboard** integration and comprehensive widget management, complete with:
 
-* **Optional dashboard creation** with sensible defaults
-* **Widget registry** that tracks all monitoring components across stack lifecycle
-* **Flexible configuration** allowing all stack and dashboard properties to be customized
-* **Auto-generated naming** with intelligent defaults derived from stack context
-* **Lifecycle management** with configurable removal policies
-* **Direct inheritance** from CDK Stack - no wrapper needed
-* **TypeScript-first** design with comprehensive type safety
-* **cdk-nag** compliance out of the box
-* Jest unit tests with comprehensive CloudFormation template validation
+- **Optional dashboard creation** with sensible defaults
+- **Widget registry** that tracks all monitoring components across stack lifecycle
+- **Flexible configuration** allowing all stack and dashboard properties to be customized
+- **Auto-generated naming** with intelligent defaults derived from stack context
+- **Lifecycle management** with configurable removal policies
+- **Direct inheritance** from CDK Stack - no wrapper needed
+- **TypeScript-first** design with comprehensive type safety
+- **cdk-nag** compliance out of the box
+- Jest unit tests with comprehensive CloudFormation template validation
 
 ---
 
 ## Features
 
-* **Stack Foundation**: CDK Stack with enhanced monitoring capabilities:
-  * Optional CloudWatch dashboard creation via `createDashboard` prop
-  * Widget registry maintains all added widgets regardless of dashboard state
-  * Intelligent default naming based on stack logical ID
-  * Standard CDK Stack inheritance with all native methods available
-* **Dashboard Integration**: Built on `CloudWatchDashboard` construct with:
-  * Auto-generated dashboard names (e.g., `MyAPIStack` → `my-api-stack-dashboard`)
-  * Descriptive text widget automatically added to dashboard top
-  * Support for initial widgets during construction
-  * Configurable removal policies for environment-specific lifecycle management
-* **Widget Management**: Comprehensive tracking and manipulation:
-  * `addWidget()` and `addWidgets()` methods for flexible widget addition
-  * Widget registry persists all widgets even without dashboard
-  * Safe widget access with immutable returns
-  * Dashboard integration automatically handles widget addition when enabled
-* **Configuration**: Full customization of both stack and dashboard properties:
-  * All `cdk.StackProps` are supported and passed through
-  * Dashboard name, description, and removal policy customization
-  * Initial widgets can be provided during construction
-  * Intelligent defaults reduce boilerplate while allowing full control
+- **Stack Foundation**: CDK Stack with enhanced monitoring capabilities:
+  - Optional CloudWatch dashboard creation via `createDashboard` prop
+  - Widget registry maintains all added widgets regardless of dashboard state
+  - Intelligent default naming based on stack logical ID
+  - Standard CDK Stack inheritance with all native methods available
+- **Dashboard Integration**: Built on `CloudWatchDashboard` construct with:
+  - Auto-generated dashboard names (e.g., `MyAPIStack` → `my-api-stack-dashboard`)
+  - Descriptive text widget automatically added to dashboard top
+  - Support for initial widgets during construction
+  - Configurable removal policies for environment-specific lifecycle management
+- **Widget Management**: Comprehensive tracking and manipulation:
+  - `addWidget()` and `addWidgets()` methods for flexible widget addition
+  - Widget registry persists all widgets even without dashboard
+  - Safe widget access with immutable returns
+  - Dashboard integration automatically handles widget addition when enabled
+- **Configuration**: Full customization of both stack and dashboard properties:
+  - All `cdk.StackProps` are supported and passed through
+  - Dashboard name, description, and removal policy customization
+  - Initial widgets can be provided during construction
+  - Intelligent defaults reduce boilerplate while allowing full control
 
 ---
 
@@ -68,7 +68,7 @@ basicStack.addWidget(
     left: [apiRequestMetric],
     width: 12,
     height: 6,
-  })
+  }),
 );
 
 // Can retrieve widgets later for custom dashboard creation
@@ -99,7 +99,7 @@ monitoredStack.addWidget(
     left: [requestVolumeMetric],
     width: 12,
     height: 6,
-  })
+  }),
 );
 
 // Multiple widgets at once
@@ -145,22 +145,25 @@ const latencyWidget = new cloudwatch.GraphWidget({
   period: cdk.Duration.minutes(5),
 });
 
-const comprehensiveStack = new CustomStack(app, 'ComprehensiveMonitoringStack', {
-  description: 'Production stack with comprehensive monitoring and alerting',
+const comprehensiveStack = new CustomStack(
+  app,
+  'ComprehensiveMonitoringStack',
+  {
+    description: 'Production stack with comprehensive monitoring and alerting',
 
-  // Stack-level configuration
-  env: { region: 'us-east-1', account: '123456789012' },
-  terminationProtection: true,
-  tags: {
-    Environment: 'production',
-    Team: 'platform',
-    CostCenter: 'engineering',
-  },
+    // Stack-level configuration
+    env: { region: 'us-east-1', account: '123456789012' },
+    terminationProtection: true,
+    tags: {
+      Environment: 'production',
+      Team: 'platform',
+      CostCenter: 'engineering',
+    },
 
-  // Dashboard configuration
-  createDashboard: true,
-  dashboardName: 'production-comprehensive-monitoring',
-  dashboardDescription: `# Production System Monitoring
+    // Dashboard configuration
+    createDashboard: true,
+    dashboardName: 'production-comprehensive-monitoring',
+    dashboardDescription: `# Production System Monitoring
 
 ## 📊 Key Performance Indicators
 - **Availability**: > 99.9% uptime SLA
@@ -183,9 +186,10 @@ const comprehensiveStack = new CustomStack(app, 'ComprehensiveMonitoringStack', 
 3. **Error Analysis** - Error rates and failure investigation
 4. **Infrastructure Health** - Resource utilization and capacity`,
 
-  initialWidgets: [errorRateWidget, latencyWidget],
-  dashboardRemovalPolicy: cdk.RemovalPolicy.RETAIN, // Preserve in production
-});
+    initialWidgets: [errorRateWidget, latencyWidget],
+    dashboardRemovalPolicy: cdk.RemovalPolicy.RETAIN, // Preserve in production
+  },
+);
 
 // Add infrastructure monitoring widgets
 comprehensiveStack.addWidgets([
@@ -223,7 +227,7 @@ dashboard.addWidgets(
       'sort @timestamp desc',
       'limit 100',
     ],
-  })
+  }),
 );
 ```
 
@@ -244,12 +248,13 @@ export class ApplicationStack extends CustomStack {
     super(scope, id, {
       ...props,
       createDashboard: true,
-      dashboardDescription: 'Monitoring dashboard for serverless API application',
+      dashboardDescription:
+        'Monitoring dashboard for serverless API application',
     });
 
     // Create application resources
     this.handler = new lambda.Function(this, 'ApiHandler', {
-      runtime: lambda.Runtime.NODEJS_18_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       handler: 'index.handler',
       code: lambda.Code.fromAsset('lambda'),
     });
@@ -308,7 +313,7 @@ export class ApplicationStack extends CustomStack {
         width: 24,
         height: 6,
         yAxis: { min: 0 },
-      })
+      }),
     );
   }
 }
@@ -353,20 +358,24 @@ const environments: Record<string, EnvironmentConfig> = {
 function createEnvironmentStack(app: cdk.App, env: string): CustomStack {
   const config = environments[env];
 
-  return new CustomStack(app, `MyApp${env.charAt(0).toUpperCase() + env.slice(1)}Stack`, {
-    description: `My application infrastructure for ${env} environment`,
-    env: {
-      region: process.env.CDK_DEFAULT_REGION,
-      account: process.env.CDK_DEFAULT_ACCOUNT,
+  return new CustomStack(
+    app,
+    `MyApp${env.charAt(0).toUpperCase() + env.slice(1)}Stack`,
+    {
+      description: `My application infrastructure for ${env} environment`,
+      env: {
+        region: process.env.CDK_DEFAULT_REGION,
+        account: process.env.CDK_DEFAULT_ACCOUNT,
+      },
+      terminationProtection: config.terminationProtection,
+      createDashboard: config.dashboardEnabled,
+      dashboardRemovalPolicy: config.dashboardRetention,
+      tags: {
+        Environment: env,
+        Application: 'my-app',
+      },
     },
-    terminationProtection: config.terminationProtection,
-    createDashboard: config.dashboardEnabled,
-    dashboardRemovalPolicy: config.dashboardRetention,
-    tags: {
-      Environment: env,
-      Application: 'my-app',
-    },
-  });
+  );
 }
 
 const app = new cdk.App();
@@ -382,13 +391,13 @@ const stack = createEnvironmentStack(app, targetEnv);
 
 All props are inherited from the [CDK Stack](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.StackProps.html), with the following additional dashboard-related properties:
 
-| Prop                        | Type                          | Required | Default                                     | Notes                                                    |
-| --------------------------- | ----------------------------- | :------: | ------------------------------------------- | -------------------------------------------------------- |
-| `createDashboard`           | `boolean`                     |    ❌     | `false`                                     | Whether to create a CloudWatch dashboard for this stack |
-| `dashboardName`             | `string`                      |    ❌     | Auto-generated from stack ID                | Name for the CloudWatch dashboard                       |
-| `dashboardDescription`      | `string`                      |    ❌     | Auto-generated from stack context           | Descriptive text displayed at top of dashboard          |
-| `initialWidgets`            | `cloudwatch.IWidget[]`        |    ❌     | `[]`                                        | Widgets to add during dashboard construction             |
-| `dashboardRemovalPolicy`    | `cdk.RemovalPolicy`           |    ❌     | `cdk.RemovalPolicy.DESTROY`                 | Policy for dashboard removal when stack is deleted      |
+| Prop                     | Type                   | Required | Default                           | Notes                                                   |
+| ------------------------ | ---------------------- | :------: | --------------------------------- | ------------------------------------------------------- |
+| `createDashboard`        | `boolean`              |    ❌    | `false`                           | Whether to create a CloudWatch dashboard for this stack |
+| `dashboardName`          | `string`               |    ❌    | Auto-generated from stack ID      | Name for the CloudWatch dashboard                       |
+| `dashboardDescription`   | `string`               |    ❌    | Auto-generated from stack context | Descriptive text displayed at top of dashboard          |
+| `initialWidgets`         | `cloudwatch.IWidget[]` |    ❌    | `[]`                              | Widgets to add during dashboard construction            |
+| `dashboardRemovalPolicy` | `cdk.RemovalPolicy`    |    ❌    | `cdk.RemovalPolicy.DESTROY`       | Policy for dashboard removal when stack is deleted      |
 
 ### Dashboard Naming Convention
 
@@ -406,25 +415,25 @@ This ensures consistent, predictable dashboard naming across environments while 
 
 ### Widget Management
 
-| Method                          | Description                                      | Returns                    |
-| ------------------------------- | ------------------------------------------------ | -------------------------- |
-| `addWidget(widget)`             | Add a single widget to registry and dashboard   | `void`                     |
-| `addWidgets(widgets[])`         | Add multiple widgets to registry and dashboard  | `void`                     |
-| `getWidgets()`                  | Get all widgets added to this stack             | `cloudwatch.IWidget[]`     |
+| Method                  | Description                                    | Returns                |
+| ----------------------- | ---------------------------------------------- | ---------------------- |
+| `addWidget(widget)`     | Add a single widget to registry and dashboard  | `void`                 |
+| `addWidgets(widgets[])` | Add multiple widgets to registry and dashboard | `void`                 |
+| `getWidgets()`          | Get all widgets added to this stack            | `cloudwatch.IWidget[]` |
 
 ### Dashboard Access
 
-| Method            | Description                                   | Returns              | Throws                          |
-| ----------------- | --------------------------------------------- | -------------------- | ------------------------------- |
-| `getDashboard()`  | Get the CloudWatch dashboard if created      | `CloudWatchDashboard`| Error if dashboard not enabled  |
+| Method           | Description                             | Returns               | Throws                         |
+| ---------------- | --------------------------------------- | --------------------- | ------------------------------ |
+| `getDashboard()` | Get the CloudWatch dashboard if created | `CloudWatchDashboard` | Error if dashboard not enabled |
 
 ### Properties
 
-| Property              | Type                      | Description                                    |
-| --------------------- | ------------------------- | ---------------------------------------------- |
-| `dashboard`           | `CloudWatchDashboard?`    | The dashboard instance (if created)           |
-| `widgets`             | `cloudwatch.IWidget[]`    | Read-only array of all added widgets          |
-| `isDashboardEnabled`  | `boolean`                 | Whether dashboard creation is enabled          |
+| Property             | Type                   | Description                           |
+| -------------------- | ---------------------- | ------------------------------------- |
+| `dashboard`          | `CloudWatchDashboard?` | The dashboard instance (if created)   |
+| `widgets`            | `cloudwatch.IWidget[]` | Read-only array of all added widgets  |
+| `isDashboardEnabled` | `boolean`              | Whether dashboard creation is enabled |
 
 ---
 
@@ -432,19 +441,19 @@ This ensures consistent, predictable dashboard naming across environments while 
 
 When `createDashboard: true`:
 
-* **CloudWatch Dashboard**: `${stackId}Dashboard`
-  * Auto-generated name: `${kebab-case-stack-id}-dashboard`
-  * Description text widget with stack context
-  * Any initial widgets specified in props
-  * All widgets added via `addWidget()` and `addWidgets()`
-  * Configurable removal policy (defaults to DESTROY for easy cleanup)
+- **CloudWatch Dashboard**: `${stackId}Dashboard`
+  - Auto-generated name: `${kebab-case-stack-id}-dashboard`
+  - Description text widget with stack context
+  - Any initial widgets specified in props
+  - All widgets added via `addWidget()` and `addWidgets()`
+  - Configurable removal policy (defaults to DESTROY for easy cleanup)
 
 When `createDashboard: false` (default):
 
-* **Widget Registry**: Internal tracking only
-  * All widgets added via methods are tracked
-  * Can be retrieved with `getWidgets()` for later dashboard creation
-  * No CloudWatch resources created
+- **Widget Registry**: Internal tracking only
+  - All widgets added via methods are tracked
+  - Can be retrieved with `getWidgets()` for later dashboard creation
+  - No CloudWatch resources created
 
 ---
 
@@ -512,13 +521,13 @@ monitoringStack.addWidgets(appWidgets);
 
 ## Operational notes & caveats
 
-* **Dashboard Creation**: Dashboards are only created when `createDashboard: true`. Widget tracking occurs regardless of dashboard state.
-* **Widget Registry**: The `widgets` array contains only widgets added via `addWidget()` and `addWidgets()` methods. Initial widgets go directly to the dashboard.
-* **Naming Conventions**: Auto-generated dashboard names use kebab-case conversion. Complex PascalCase IDs may result in verbose names.
-* **Removal Policies**: Use `RemovalPolicy.RETAIN` in production to preserve monitoring history. Default `DESTROY` policy enables clean teardown in development.
-* **Cross-Region Considerations**: Dashboard and metrics must be in the same region. Ensure stack region matches your monitoring requirements.
-* **Performance**: Large numbers of widgets can impact dashboard load times. Consider breaking up dashboards with 50+ widgets.
-* **Access Control**: Dashboard access follows CloudWatch IAM permissions. Ensure appropriate policies for team access.
+- **Dashboard Creation**: Dashboards are only created when `createDashboard: true`. Widget tracking occurs regardless of dashboard state.
+- **Widget Registry**: The `widgets` array contains only widgets added via `addWidget()` and `addWidgets()` methods. Initial widgets go directly to the dashboard.
+- **Naming Conventions**: Auto-generated dashboard names use kebab-case conversion. Complex PascalCase IDs may result in verbose names.
+- **Removal Policies**: Use `RemovalPolicy.RETAIN` in production to preserve monitoring history. Default `DESTROY` policy enables clean teardown in development.
+- **Cross-Region Considerations**: Dashboard and metrics must be in the same region. Ensure stack region matches your monitoring requirements.
+- **Performance**: Large numbers of widgets can impact dashboard load times. Consider breaking up dashboards with 50+ widgets.
+- **Access Control**: Dashboard access follows CloudWatch IAM permissions. Ensure appropriate policies for team access.
 
 ---
 
@@ -546,7 +555,9 @@ stack.addWidget(createAlarmWidget(criticalAlarm));
 ```ts
 // Create themed dashboard sections
 class MonitoringTheme {
-  static createErrorSection(metrics: cloudwatch.Metric[]): cloudwatch.IWidget[] {
+  static createErrorSection(
+    metrics: cloudwatch.Metric[],
+  ): cloudwatch.IWidget[] {
     return [
       new cloudwatch.GraphWidget({
         title: '🚨 Error Rates',
@@ -558,7 +569,9 @@ class MonitoringTheme {
     ];
   }
 
-  static createPerformanceSection(metrics: cloudwatch.Metric[]): cloudwatch.IWidget[] {
+  static createPerformanceSection(
+    metrics: cloudwatch.Metric[],
+  ): cloudwatch.IWidget[] {
     return [
       new cloudwatch.GraphWidget({
         title: '⚡ Performance Metrics',
@@ -600,13 +613,13 @@ export class MonitoringStack extends CustomStack {
 
 ## Troubleshooting
 
-* **"Dashboard access requested but createDashboard is false"** → Set `createDashboard: true` in props to enable dashboard creation.
-* **"Dashboard should exist when createDashboard is true"** → Internal error during construction. Check for conflicting stack modifications.
-* **"Widgets not appearing in dashboard"** → Verify widgets are added via `addWidget()` or `addWidgets()` methods after stack construction.
-* **"Dashboard name conflicts"** → Customize `dashboardName` prop to avoid conflicts with existing dashboards.
-* **"Cross-region metric errors"** → Ensure dashboard and metrics are in the same AWS region.
-* **"Performance issues with dashboard"** → Reduce widget count or optimize metric queries. Consider splitting into multiple dashboards.
-* **"IAM permission errors"** → Verify CloudWatch dashboard permissions in IAM policies for dashboard access.
+- **"Dashboard access requested but createDashboard is false"** → Set `createDashboard: true` in props to enable dashboard creation.
+- **"Dashboard should exist when createDashboard is true"** → Internal error during construction. Check for conflicting stack modifications.
+- **"Widgets not appearing in dashboard"** → Verify widgets are added via `addWidget()` or `addWidgets()` methods after stack construction.
+- **"Dashboard name conflicts"** → Customize `dashboardName` prop to avoid conflicts with existing dashboards.
+- **"Cross-region metric errors"** → Ensure dashboard and metrics are in the same AWS region.
+- **"Performance issues with dashboard"** → Reduce widget count or optimize metric queries. Consider splitting into multiple dashboards.
+- **"IAM permission errors"** → Verify CloudWatch dashboard permissions in IAM policies for dashboard access.
 
 ## Contributing
 

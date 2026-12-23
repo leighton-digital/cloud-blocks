@@ -17,21 +17,25 @@ The `ProgressiveLambda` construct combines several AWS services to provide a rob
 ## Key Features
 
 ### 🚀 **Progressive Deployment Strategies**
+
 - **Linear**: Gradually shift traffic in equal increments (e.g., 10% every minute)
 - **Canary**: Deploy to a small percentage, validate, then complete rollout
 - **Blue/Green**: All-at-once deployment with instant rollback capability
 
 ### 📊 **Automated Monitoring & Rollback**
+
 - CloudWatch alarms based on custom error metrics
 - Automatic rollback when error threshold (10 errors/minute) is breached
 - SNS notifications for deployment events and alarm states
 
 ### 📈 **Built-in Observability**
+
 - X-Ray tracing enabled by default for request tracking
 - Optional CloudWatch dashboard widgets (success, error, alarm status)
 - Custom metrics integration for business-specific monitoring
 
 ### 🔒 **Security & Compliance**
+
 - Uses Node.js 22.x runtime by default (latest security patches)
 - CDK Nag compliant with documented security considerations
 - Proper IAM role configuration with least privilege
@@ -64,7 +68,8 @@ export class MyStack extends cdk.Stack {
       entry: 'src/handlers/process-order.ts',
       stageName: 'prod',
       application,
-      deploymentConfig: codeDeploy.LambdaDeploymentConfig.LINEAR_10PERCENT_EVERY_1MINUTE,
+      deploymentConfig:
+        codeDeploy.LambdaDeploymentConfig.LINEAR_10PERCENT_EVERY_1MINUTE,
       alarmEnabled: true,
       snsTopic: alertTopic,
       namespace: 'ECommerce',
@@ -79,8 +84,8 @@ export class MyStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(30),
       memorySize: 512,
       environment: {
-        STAGE: 'prod'
-      }
+        STAGE: 'prod',
+      },
     });
   }
 }
@@ -94,13 +99,14 @@ const minimalLambda = new ProgressiveLambda(this, 'SimpleProcessor', {
   entry: 'src/handlers/simple-processor.ts',
   stageName: 'prod',
   application,
-  deploymentConfig: codeDeploy.LambdaDeploymentConfig.LINEAR_10PERCENT_EVERY_1MINUTE,
+  deploymentConfig:
+    codeDeploy.LambdaDeploymentConfig.LINEAR_10PERCENT_EVERY_1MINUTE,
   alarmEnabled: true,
   snsTopic: alertTopic,
   namespace: 'MyApp',
   serviceName: 'SimpleProcessor',
   metricErrorName: 'ProcessingErrors',
-  region: 'us-east-1'
+  region: 'us-east-1',
   // metricSuccessName defaults to 'SimpleProcessor-SuccessOperation'
   // metricSuccessNameTitle defaults to 'SimpleProcessor - Success Operation'
   // metricErrorNameTitle defaults to 'SimpleProcessor - Error Operation'
@@ -125,7 +131,7 @@ const canaryLambda = new ProgressiveLambda(this, 'RiskyFeature', {
   // Optional: Custom metric names and titles
   metricSuccessName: 'SuccessfulRequests',
   metricSuccessNameTitle: 'Successful Feature Requests',
-  metricErrorNameTitle: 'Feature Processing Errors'
+  metricErrorNameTitle: 'Feature Processing Errors',
 });
 ```
 
@@ -137,7 +143,8 @@ const customAlarmLambda = new ProgressiveLambda(this, 'SensitiveProcessor', {
   entry: 'src/handlers/sensitive-processor.ts',
   stageName: 'prod',
   application,
-  deploymentConfig: codeDeploy.LambdaDeploymentConfig.LINEAR_10PERCENT_EVERY_1MINUTE,
+  deploymentConfig:
+    codeDeploy.LambdaDeploymentConfig.LINEAR_10PERCENT_EVERY_1MINUTE,
   alarmEnabled: true,
   snsTopic: alertTopic,
   namespace: 'CriticalApp',
@@ -146,10 +153,10 @@ const customAlarmLambda = new ProgressiveLambda(this, 'SensitiveProcessor', {
   region: 'us-east-1',
   // Custom alarm configuration for more sensitive error detection
   alarmConfiguration: {
-    threshold: 5,                                                    // Trigger on 5 errors instead of default 10
-    evaluationPeriods: 2,                                          // Require 2 consecutive periods
-    treatMissingData: cloudwatch.TreatMissingData.BREACHING        // Treat missing data as breaching
-  }
+    threshold: 5, // Trigger on 5 errors instead of default 10
+    evaluationPeriods: 2, // Require 2 consecutive periods
+    treatMissingData: cloudwatch.TreatMissingData.BREACHING, // Treat missing data as breaching
+  },
 });
 ```
 
@@ -160,12 +167,12 @@ import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 
 const lambda = new ProgressiveLambda(this, 'MonitoredFunction', {
   // ... other configuration
-  createWidget: true  // Enable dashboard widgets
+  createWidget: true, // Enable dashboard widgets
 });
 
 // Create dashboard and add widgets
 const dashboard = new cloudwatch.Dashboard(this, 'MyDashboard', {
-  dashboardName: 'Lambda-Monitoring'
+  dashboardName: 'Lambda-Monitoring',
 });
 
 dashboard.addWidgets(...lambda.widgets);
@@ -188,31 +195,39 @@ export const handler = async (event: any) => {
     const result = await processOrder(event);
 
     // Publish success metric
-    await cloudwatch.putMetricData({
-      Namespace: 'ECommerce',
-      MetricData: [{
-        MetricName: 'ProcessedOrders',
-        Value: 1,
-        Dimensions: [{ Name: 'service', Value: 'OrderProcessor' }],
-        Timestamp: new Date()
-      }]
-    }).promise();
+    await cloudwatch
+      .putMetricData({
+        Namespace: 'ECommerce',
+        MetricData: [
+          {
+            MetricName: 'ProcessedOrders',
+            Value: 1,
+            Dimensions: [{ Name: 'service', Value: 'OrderProcessor' }],
+            Timestamp: new Date(),
+          },
+        ],
+      })
+      .promise();
 
     return {
       statusCode: 200,
-      body: JSON.stringify(result)
+      body: JSON.stringify(result),
     };
   } catch (error) {
     // Publish error metric
-    await cloudwatch.putMetricData({
-      Namespace: 'ECommerce',
-      MetricData: [{
-        MetricName: 'ProcessingErrors',
-        Value: 1,
-        Dimensions: [{ Name: 'service', Value: 'OrderProcessor' }],
-        Timestamp: new Date()
-      }]
-    }).promise();
+    await cloudwatch
+      .putMetricData({
+        Namespace: 'ECommerce',
+        MetricData: [
+          {
+            MetricName: 'ProcessingErrors',
+            Value: 1,
+            Dimensions: [{ Name: 'service', Value: 'OrderProcessor' }],
+            Timestamp: new Date(),
+          },
+        ],
+      })
+      .promise();
 
     throw error;
   }
@@ -225,50 +240,50 @@ export const handler = async (event: any) => {
 
 ### Required Properties
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `stageName` | `string` | Deployment stage (e.g., 'dev', 'prod') |
-| `application` | `LambdaApplication` | CodeDeploy application for deployments |
-| `deploymentConfig` | `ILambdaDeploymentConfig` | Traffic shifting strategy |
-| `alarmEnabled` | `boolean` | Whether alarms trigger actions |
-| `snsTopic` | `Topic` | SNS topic for notifications |
-| `namespace` | `string` | CloudWatch metrics namespace |
-| `serviceName` | `string` | Service dimension for metrics |
-| `metricErrorName` | `string` | Name of error metric |
-| `region` | `string` | AWS region for resources |
+| Property           | Type                      | Description                            |
+| ------------------ | ------------------------- | -------------------------------------- |
+| `stageName`        | `string`                  | Deployment stage (e.g., 'dev', 'prod') |
+| `application`      | `LambdaApplication`       | CodeDeploy application for deployments |
+| `deploymentConfig` | `ILambdaDeploymentConfig` | Traffic shifting strategy              |
+| `alarmEnabled`     | `boolean`                 | Whether alarms trigger actions         |
+| `snsTopic`         | `Topic`                   | SNS topic for notifications            |
+| `namespace`        | `string`                  | CloudWatch metrics namespace           |
+| `serviceName`      | `string`                  | Service dimension for metrics          |
+| `metricErrorName`  | `string`                  | Name of error metric                   |
+| `region`           | `string`                  | AWS region for resources               |
 
 ### Optional Properties
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `createWidget` | `boolean` | `false` | Create CloudWatch dashboard widgets |
-| `metricSuccessName` | `string` | `${id}-SuccessOperation` | Name of success metric |
-| `metricSuccessNameTitle` | `string` | `${id} - Success Operation` | Display title for success metric |
-| `metricErrorNameTitle` | `string` | `${id} - Error Operation` | Display title for error metric |
-| `alarmConfiguration` | `object` | See defaults below | Custom CloudWatch alarm settings |
-| `runtime` | `Runtime` | `NODEJS_24_X` | Lambda runtime version |
-| `timeout` | `Duration` | `30 seconds` | Function timeout |
-| `memorySize` | `number` | `256` | Memory allocation in MB |
-| `tracing` | `Tracing` | `ACTIVE` | X-Ray tracing configuration |
+| Property                 | Type       | Default                     | Description                         |
+| ------------------------ | ---------- | --------------------------- | ----------------------------------- |
+| `createWidget`           | `boolean`  | `false`                     | Create CloudWatch dashboard widgets |
+| `metricSuccessName`      | `string`   | `${id}-SuccessOperation`    | Name of success metric              |
+| `metricSuccessNameTitle` | `string`   | `${id} - Success Operation` | Display title for success metric    |
+| `metricErrorNameTitle`   | `string`   | `${id} - Error Operation`   | Display title for error metric      |
+| `alarmConfiguration`     | `object`   | See defaults below          | Custom CloudWatch alarm settings    |
+| `runtime`                | `Runtime`  | `NODEJS_26_X`               | Lambda runtime version              |
+| `timeout`                | `Duration` | `30 seconds`                | Function timeout                    |
+| `memorySize`             | `number`   | `256`                       | Memory allocation in MB             |
+| `tracing`                | `Tracing`  | `ACTIVE`                    | X-Ray tracing configuration         |
 
 #### Alarm Configuration Defaults
 
 The `alarmConfiguration` object supports the following optional properties:
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `threshold` | `number` | `10` | Number of errors to trigger alarm |
-| `evaluationPeriods` | `number` | `1` | Number of consecutive periods to trigger |
-| `treatMissingData` | `TreatMissingData` | `NOT_BREACHING` | How to handle missing metric data |
+| Property            | Type               | Default         | Description                              |
+| ------------------- | ------------------ | --------------- | ---------------------------------------- |
+| `threshold`         | `number`           | `10`            | Number of errors to trigger alarm        |
+| `evaluationPeriods` | `number`           | `1`             | Number of consecutive periods to trigger |
+| `treatMissingData`  | `TreatMissingData` | `NOT_BREACHING` | How to handle missing metric data        |
 
 ### Deployment Configurations
 
-| Configuration | Description | Use Case |
-|---------------|-------------|----------|
-| `LINEAR_10PERCENT_EVERY_1MINUTE` | Shift 10% every minute | Gradual, safe deployments |
-| `LINEAR_10PERCENT_EVERY_2MINUTES` | Shift 10% every 2 minutes | Conservative deployments |
-| `CANARY_10PERCENT_5MINUTES` | 10% canary for 5 minutes | Validation before full rollout |
-| `ALL_AT_ONCE` | Immediate blue/green switch | Fast deployments with instant rollback |
+| Configuration                     | Description                 | Use Case                               |
+| --------------------------------- | --------------------------- | -------------------------------------- |
+| `LINEAR_10PERCENT_EVERY_1MINUTE`  | Shift 10% every minute      | Gradual, safe deployments              |
+| `LINEAR_10PERCENT_EVERY_2MINUTES` | Shift 10% every 2 minutes   | Conservative deployments               |
+| `CANARY_10PERCENT_5MINUTES`       | 10% canary for 5 minutes    | Validation before full rollout         |
+| `ALL_AT_ONCE`                     | Immediate blue/green switch | Fast deployments with instant rollback |
 
 ### Metric Name Defaults
 
@@ -313,6 +328,7 @@ alarmConfiguration: {
 ### Dashboard Widgets (Optional)
 
 When `createWidget: true`, three widgets are created:
+
 1. **Success Metric Widget**: Shows successful operations count
 2. **Error Metric Widget**: Shows error/failure count
 3. **Alarm Status Widget**: Visual alarm state indicator
@@ -330,20 +346,23 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 
 const topic = new sns.Topic(this, 'SecureTopic');
 
-topic.addToResourcePolicy(new iam.PolicyStatement({
-  effect: iam.Effect.DENY,
-  principals: [new iam.AnyPrincipal()],
-  actions: ['sns:Publish'],
-  resources: [topic.topicArn],
-  conditions: {
-    Bool: { 'aws:SecureTransport': 'false' }
-  }
-}));
+topic.addToResourcePolicy(
+  new iam.PolicyStatement({
+    effect: iam.Effect.DENY,
+    principals: [new iam.AnyPrincipal()],
+    actions: ['sns:Publish'],
+    resources: [topic.topicArn],
+    conditions: {
+      Bool: { 'aws:SecureTransport': 'false' },
+    },
+  }),
+);
 ```
 
 ### CDK Nag Compliance
 
 This construct is CDK Nag compliant with the following documented exceptions:
+
 - **AwsSolutions-IAM4**: Uses AWS managed policies for standard Lambda execution roles
 - **AwsSolutions-IAM5**: X-Ray tracing requires wildcard permissions for trace segments
 
@@ -359,18 +378,20 @@ The main construct that creates a Lambda function with progressive deployment ca
 
 #### Public Properties
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `lambda` | `NodejsFunction` | The underlying Lambda function |
-| `alias` | `Alias` | Lambda alias for traffic management |
-| `alarm` | `Alarm` | CloudWatch alarm for error monitoring |
-| `deploymentGroup` | `LambdaDeploymentGroup` | CodeDeploy deployment group |
-| `widgets` | `ConcreteWidget[]` | Dashboard widgets (when enabled) |
+| Property          | Type                    | Description                           |
+| ----------------- | ----------------------- | ------------------------------------- |
+| `lambda`          | `NodejsFunction`        | The underlying Lambda function        |
+| `alias`           | `Alias`                 | Lambda alias for traffic management   |
+| `alarm`           | `Alarm`                 | CloudWatch alarm for error monitoring |
+| `deploymentGroup` | `LambdaDeploymentGroup` | CodeDeploy deployment group           |
+| `widgets`         | `ConcreteWidget[]`      | Dashboard widgets (when enabled)      |
 
 #### Example Property Usage
 
 ```typescript
-const progressiveLambda = new ProgressiveLambda(this, 'MyFunction', { /* config */ });
+const progressiveLambda = new ProgressiveLambda(this, 'MyFunction', {
+  /* config */
+});
 
 // Access the underlying Lambda function
 progressiveLambda.lambda.addEnvironment('NEW_VAR', 'value');
@@ -426,6 +447,7 @@ if (progressiveLambda.widgets.length > 0) {
 **Cause**: Alarm not receiving metric data or alarm threshold too sensitive.
 
 **Solutions**:
+
 - Verify your Lambda function is publishing the specified error metric
 - Check CloudWatch Logs for metric publishing errors
 - Temporarily disable alarms (`alarmEnabled: false`) for testing
@@ -437,6 +459,7 @@ if (progressiveLambda.widgets.length > 0) {
 **Cause**: Error threshold exceeded during deployment.
 
 **Solutions**:
+
 - Check CloudWatch metrics for actual error rates
 - Review Lambda function logs for unexpected errors
 - Validate that success metrics are being published correctly
@@ -448,6 +471,7 @@ if (progressiveLambda.widgets.length > 0) {
 **Cause**: `createWidget` not enabled or widgets not added to dashboard.
 
 **Solutions**:
+
 - Set `createWidget: true` in construct properties
 - Add widgets to dashboard: `dashboard.addWidgets(...lambda.widgets)`
 - Verify metrics are being published with correct namespace and dimensions

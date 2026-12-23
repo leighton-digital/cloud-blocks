@@ -1,3 +1,16 @@
+# [1.9.0](https://github.com/leighton-digital/cloud-blocks/compare/v1.8.0...v1.9.0) (2026-12-23)
+
+### Bug Fixes
+
+* **avs-2391:** fix linting ([a371282](https://github.com/leighton-digital/cloud-blocks/commit/a371282ab6fa69dab63005776f6826acfc60f306))
+* **avs-2391:** fix unit test ([6752c1e](https://github.com/leighton-digital/cloud-blocks/commit/6752c1e5309b8fca8fd8a0c8e385dfbfba5c5d02))
+* **avs-2391:** upgrade dependencies ([905bbc3](https://github.com/leighton-digital/cloud-blocks/commit/905bbc349bb5186855d711a1e89a1e23343b36d6))
+* upgrade catalog themes, upgrade constructs peer dep ([aff5631](https://github.com/leighton-digital/cloud-blocks/commit/aff5631108c245efed1fe7de2b0bfbd3460fbab6))
+
+### Features
+
+* upgrade lambda runtimes and dependencies ([52f2923](https://github.com/leighton-digital/cloud-blocks/commit/52f292366d1200987234c06a07d937e98fa7cce5))
+
 # [1.8.0](https://github.com/leighton-digital/cloud-blocks/compare/v1.7.0...v1.8.0) (2026-09-18)
 
 
